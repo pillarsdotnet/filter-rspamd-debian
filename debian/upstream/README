@@ -1,0 +1,3 @@
+# Upstream has no signing key or sums file published beside its tags, so
+# this is a record of what was packaged rather than an upstream attestation.
+# See debian/README.source. Refresh with debian/orig-source.sh.

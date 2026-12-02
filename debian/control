@@ -1,0 +1,31 @@
+Source: opensmtpd-filter-rspamd
+Section: mail
+Priority: optional
+Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ golang-go (>= 2:1.22~),
+Standards-Version: 4.7.0
+Homepage: https://github.com/poolpOrg/filter-rspamd
+Rules-Requires-Root: no
+Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/filter-rspamd-debian.git
+Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/filter-rspamd-debian
+
+Package: opensmtpd-filter-rspamd
+Architecture: any
+Depends:
+ ${misc:Depends},
+Recommends: rspamd
+Enhances: opensmtpd
+Description: OpenSMTPD filter integration for the Rspamd daemon
+ This filter passes each message OpenSMTPD receives to a running rspamd
+ daemon and applies the verdict rspamd returns: reject, greylist, rewrite
+ the subject, or add and remove headers.
+ .
+ This package REPLACES the one in the Ubuntu archive in order to get the
+ header handling. The archive carries 0.1.8, which writes an add_headers
+ entry of object form only when its name is one of four hard-coded ARC and
+ Authentication-Results names, and silently drops every other one - so
+ rspamd's own X-Spamd-Result, X-Rspamd-Server and X-Rspamd-Action never
+ reach the message. Upstream 0.1.9 accepts arbitrary header names
+ (upstream pull request 52), which is the whole reason this package exists.

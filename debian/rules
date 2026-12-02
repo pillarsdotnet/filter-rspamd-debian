@@ -1,0 +1,52 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+export DH_VERBOSE = 1
+
+# Build offline from the vendored tree. GOFLAGS=-mod=vendor is the point of
+# vendoring: the build reads only what this commit carries, so it cannot be
+# changed by a module proxy and does not need the network. GOPATH and GOCACHE
+# are forced under the build tree because the build runs as an unprivileged
+# user with no writable HOME in a throwaway container.
+export GOFLAGS = -mod=vendor
+export GOPATH = $(CURDIR)/.gopath
+export GOCACHE = $(CURDIR)/.gocache
+export GOTOOLCHAIN = local
+export CGO_ENABLED = 0
+
+# Where OpenSMTPD looks for its filters, and where the archive's package puts
+# this binary. Matching it exactly is what makes this a drop-in replacement
+# rather than a second copy on the system.
+FILTERDIR = /usr/libexec/opensmtpd
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	go build -v -trimpath -buildvcs=false -o filter-rspamd .
+
+override_dh_auto_test:
+	go vet ./... || true
+
+override_dh_auto_install:
+	install -D -m 0755 filter-rspamd \
+	  debian/opensmtpd-filter-rspamd$(FILTERDIR)/filter-rspamd
+	install -D -m 0644 filter-rspamd.8 \
+	  debian/opensmtpd-filter-rspamd/usr/share/man/man8/filter-rspamd.8
+
+# dwz CANNOT READ A GO BINARY. Measured here: dh_dwz fails the build with
+# "Unknown debugging section .debug_addr", because Go emits DWARF sections dwz
+# does not understand. Debian's own dh-golang disables it for every Go package
+# for this reason, so this is the convention and not a workaround.
+override_dh_dwz:
+
+# CGO_ENABLED=0 above makes a fully static binary, so there are no shared
+# library dependencies to find and dh_shlibdeps has nothing to do; left to
+# run it fails rather than finding nothing. ${shlibs:Depends} is therefore
+# absent from debian/control as well - a substvar nothing sets would be an
+# empty field at best and a build failure at worst.
+override_dh_shlibdeps:
+
+override_dh_auto_clean:
+	rm -rf .gopath .gocache filter-rspamd

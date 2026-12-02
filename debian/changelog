@@ -1,0 +1,6 @@
+opensmtpd-filter-rspamd (0.1.9-1) UNRELEASED; urgency=medium
+
+  * Package upstream 0.1.9 for this estate, to get arbitrary add_headers
+    support that the archive 0.1.8 lacks.
+
+ -- Robert August Vincent II <pillarsdotnet@gmail.com>  Wed, 02 Dec 2026 00:35:45 -0500

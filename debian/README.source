@@ -1,0 +1,74 @@
+Why this package exists
+=======================
+
+Ubuntu ships opensmtpd-filter-rspamd 0.1.8. That version cannot apply the
+headers rspamd asks it to add, so a message delivered through OpenSMTPD never
+carries X-Spamd-Result, X-Rspamd-Server or X-Rspamd-Action, and there is no
+record in the message of why rspamd scored it the way it did.
+
+This was measured rather than inferred, on racknerd on 2026-12-02:
+
+  * Enabling the obvious configuration works on rspamd's side.
+    "extended_spam_headers = true" in /etc/rspamd/local.d/milter_headers.conf
+    loads, and "rspamadm configdump milter_headers" shows it active.
+
+  * rspamd then DOES offer the headers. Asked directly:
+
+      rspamc --ip 203.0.113.5 --from x@example.com --rcpt bob@<domain> \
+             --json symbols message.eml
+
+    the reply carries
+
+      milter.add_headers = {
+        "X-Rspamd-Action": {"value": "reject",   "order": -1},
+        "X-Rspamd-Server": {"value": "racknerd", "order": -1},
+        "X-Spamd-Result":  {"value": "...",      "order": -1}
+      }
+
+  * Nothing applies them. Three real inbound messages delivered while that
+    configuration was live carried none of those headers.
+
+The cause is in 0.1.8's own source. Object-form add_headers entries are
+written only when the header name is one of four hard-coded names:
+
+    hdrs := []string{
+        "ARC-Seal",
+        "ARC-Message-Signature",
+        "ARC-Authentication-Results",
+        "Authentication-Results"}
+
+Every other name is dropped with no error and no log line, which is why the
+failure looks like nothing happening at all. Upstream 0.1.9 replaces that
+allowlist with ordering logic that accepts any name - "support arbitrary
+headers", upstream pull request 52 - and the relevant code was read in the
+v0.1.9 tag itself, not inferred from the release notes:
+
+    case map[string]interface{}:
+        // They are now in the form { "value": text, "order": -1 }
+        vv, ok_v := v["value"].(string)
+        vo, ok_o := v["order"].(float64)
+
+"order": -1 is exactly what rspamd sends here.
+
+Drop-in, by design
+==================
+
+Source and binary package names, and the installed path
+/usr/libexec/opensmtpd/filter-rspamd, are the archive's. The version outranks
+the archive's 0.1.8-1build2, so apt upgrades rather than conflicts. Verified
+with dpkg --compare-versions.
+
+Retire this repository when the archive carries 0.1.9 or later. Check with
+"apt-cache policy opensmtpd-filter-rspamd"; if the candidate is 0.1.9 or
+newer, this package has done its job and the fleet should go back to the
+archive's.
+
+Refreshing upstream
+===================
+
+    debian/orig-source.sh 0.1.10
+
+which refetches the tag, records its checksum, replaces the upstream files and
+re-runs "go mod vendor". The build reads only what the commit carries, so the
+vendored tree must be refreshed with the source or it is no longer true that
+the commit is the whole input.
