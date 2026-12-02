@@ -63,6 +63,33 @@ Retire this repository when the archive carries 0.1.9 or later. Check with
 newer, this package has done its job and the fleet should go back to the
 archive's.
 
+The vendored dependency is NOT upstream's pin
+=============================================
+
+Upstream's go.mod pins golang.org/x/sys v0.19.0. This package carries v0.50.0
+instead, and that is a deliberate divergence rather than drift: v0.19.0 has
+CVE-2026-39824, an integer overflow in NewNTUnicodeString, fixed in 0.44.0.
+The repository's trivy gate fails on any finding at any severity, so the first
+CI run of this package failed on exactly that - which is the gate working.
+
+The CVE is in golang.org/x/sys/windows, which this build never compiles: the
+target is Linux with CGO_ENABLED=0. Suppressing the finding was therefore
+possible and was not done. A dependency bump that costs nothing is a better
+answer than an exception that has to be remembered, and an exception would
+also have hidden the NEXT finding in the same library.
+
+Bumping it moved the go directive from 1.15 to 1.26.0, which is why
+debian/control build-depends on golang-go (>= 2:1.26~). The build sets
+GOTOOLCHAIN=local, so that directive must be satisfiable by the series' own
+golang-go rather than by downloading a toolchain; stonking ships 2:1.27~1.
+
+Re-check after any refresh with the same scan CI runs:
+
+    trivy fs --no-progress .
+
+from the repository root, which reads trivy.yaml for the pinned database
+mirror.
+
 Refreshing upstream
 ===================
 

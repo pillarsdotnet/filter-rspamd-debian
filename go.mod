@@ -1,5 +1,5 @@
 module github.com/poolpOrg/filter-rspamd
 
-go 1.15
+go 1.26.0
 
-require golang.org/x/sys v0.19.0
+require golang.org/x/sys v0.50.0

@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
- golang-go (>= 2:1.22~),
+ golang-go (>= 2:1.26~),
 Standards-Version: 4.7.0
 Homepage: https://github.com/poolpOrg/filter-rspamd
 Rules-Requires-Root: no
