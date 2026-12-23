@@ -8,7 +8,7 @@ Build-Depends:
 Standards-Version: 4.7.0
 Homepage: https://github.com/poolpOrg/filter-rspamd
 Rules-Requires-Root: no
-Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/filter-rspamd-debian.git
+Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/filter-rspamd-debian.git
 Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/filter-rspamd-debian
 
 Package: opensmtpd-filter-rspamd

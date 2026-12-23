@@ -6,7 +6,7 @@ headers rspamd asks it to add, so a message delivered through OpenSMTPD never
 carries X-Spamd-Result, X-Rspamd-Server or X-Rspamd-Action, and there is no
 record in the message of why rspamd scored it the way it did.
 
-This was measured rather than inferred, on racknerd on 2026-12-02:
+This was measured rather than inferred, on the mail host on 2026-12-02:
 
   * Enabling the obvious configuration works on rspamd's side.
     "extended_spam_headers = true" in /etc/rspamd/local.d/milter_headers.conf
@@ -21,7 +21,7 @@ This was measured rather than inferred, on racknerd on 2026-12-02:
 
       milter.add_headers = {
         "X-Rspamd-Action": {"value": "reject",   "order": -1},
-        "X-Rspamd-Server": {"value": "racknerd", "order": -1},
+        "X-Rspamd-Server": {"value": "mailhost", "order": -1},
         "X-Spamd-Result":  {"value": "...",      "order": -1}
       }
 
